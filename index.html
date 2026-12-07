@@ -216,10 +216,10 @@
     .clock-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .clock-box { text-align: right; }
+    .clock-box { text-align: right; margin-right: 2px; }
     .clock-time {
       font-size: clamp(1.35rem, 2.2vw, 1.9rem);
       font-weight: 800;
@@ -245,9 +245,14 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.muted {
+      background: var(--late-bg);
+      border-color: var(--late-border);
+      color: var(--late-text);
+    }
 
     /* ================= JALUR MARQUEE (ATAS & BAWAH) ================= */
     .lane {
@@ -679,30 +684,38 @@
     .btn-primary:active { transform: scale(0.97); }
     .start-meta { margin-top: 16px; font-size: 0.78rem; color: #94a3b8; }
 
-    /* ================= SPOTLIGHT POPUP ================= */
+    /* ================= SPOTLIGHT & MOOD METER POPUP ================= */
     .spotlight-overlay {
       position: fixed;
       inset: 0;
       z-index: 800;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
     .spotlight-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
 
+    /* Kartu Klasik (Teacher & Repeat) */
     .spotlight-card {
       background: var(--surface);
       border-radius: 30px;
-      padding: 34px 44px;
+      padding: 30px 36px;
       max-width: 640px;
       width: 100%;
       text-align: center;
       border: 4px solid var(--ontime-accent);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
       animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 94dvh;
+      overflow-y: auto;
+    }
+    .spotlight-card.mood-mode {
+      max-width: 820px;
+      padding: 22px 26px 18px;
+      text-align: left;
     }
     .spotlight-card.late { border-color: var(--late-accent); }
     .spotlight-card.repeat { border-color: #3b82f6; }
@@ -726,9 +739,9 @@
 
     .spot-badge {
       display: inline-block;
-      padding: 6px 16px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       margin-bottom: 10px;
       background: var(--ontime-bg);
@@ -738,12 +751,258 @@
     .spotlight-card.repeat .spot-badge { background: var(--sakit-bg); color: var(--sakit-text); }
     .spotlight-card.teacher .spot-badge { background: #fef3c7; color: #92400e; }
 
-    .spot-name { font-size: clamp(1.7rem, 3.2vw, 2.45rem); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
-    .spot-msg { font-size: 1.05rem; color: var(--text-muted); font-weight: 600; }
-    .spot-time { margin-top: 14px; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand); }
+    .spot-name { font-size: clamp(1.65rem, 3vw, 2.35rem); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+    .spot-msg { font-size: 1.02rem; color: var(--text-muted); font-weight: 600; }
+    .spot-time { margin-top: 14px; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand); }
+
+    /* Layout Mood Meter #07 */
+    .mood-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mood-top-row .spot-badge { margin-bottom: 0; }
+    .mood-time-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--brand);
+    }
+
+    .mood-student-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .mood-avatar-sm {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .spotlight-card.late .mood-avatar-sm { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    .mood-student-name {
+      font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .mood-student-greeting {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .mood-prompt {
+      text-align: center;
+      font-size: clamp(1.02rem, 1.8vw, 1.25rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 639px) {
+      .mood-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
+
+    .mood-btn {
+      border-radius: 20px;
+      padding: 14px 10px 12px;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      font-family: inherit;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .mood-btn:hover { transform: translateY(-3px); }
+    .mood-btn:active { transform: scale(0.95); }
+
+    .mood-btn.kuning {
+      background: #fef9c3; border-color: #facc15; color: #713f12;
+      box-shadow: 0 6px 16px rgba(250, 204, 21, 0.25);
+    }
+    .mood-btn.hijau {
+      background: #dcfce7; border-color: #4ade80; color: #14532d;
+      box-shadow: 0 6px 16px rgba(74, 222, 128, 0.22);
+    }
+    .mood-btn.biru {
+      background: #e0f2fe; border-color: #38bdf8; color: #0c4a6e;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.22);
+    }
+    .mood-btn.merah {
+      background: #ffe4e6; border-color: #fb7185; color: #881337;
+      box-shadow: 0 6px 16px rgba(251, 113, 133, 0.22);
+    }
+
+    body.dark .mood-btn.kuning { background: #3b2f0b; border-color: #eab308; color: #fef08a; }
+    body.dark .mood-btn.hijau  { background: #0f2f21; border-color: #22c55e; color: #bbf7d0; }
+    body.dark .mood-btn.biru   { background: #0c2942; border-color: #0ea5e9; color: #bae6fd; }
+    body.dark .mood-btn.merah  { background: #3b121c; border-color: #f43f5e; color: #fecdd3; }
+
+    .mood-visual {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    body.dark .mood-visual { background: rgba(255, 255, 255, 0.08); }
+
+    .mood-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mood-emoji-fallback {
+      display: none;
+      font-size: 3.2rem;
+      line-height: 1;
+    }
+
+    .mood-btn-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .mood-btn-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.82;
+      line-height: 1.2;
+    }
+
+    /* Footer Countdown Survei */
+    .mood-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+    .mood-progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mood-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .mood-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .mood-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+    .btn-skip-mood {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-skip-mood:active { transform: scale(0.95); }
+
+    /* Reaction View setelah pilih mood */
+    .mood-reaction-box {
+      text-align: center;
+      padding: 14px 10px 6px;
+      animation: popIn 0.25s ease;
+    }
+    .mood-reaction-visual {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    }
+    .mood-reaction-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .mood-reaction-visual .mood-emoji-fallback { font-size: 3.8rem; }
+
+    .mood-reaction-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .mood-reaction-msg {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 14px;
+      line-height: 1.4;
+    }
+    .mood-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .mood-sync-pill.ok { background: var(--ontime-bg); border-color: var(--ontime-border); color: var(--ontime-text); }
+    .mood-sync-pill.warn { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
@@ -878,8 +1137,8 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       width: 100%;
-      max-width: 700px;
-      max-height: 88dvh;
+      max-width: 740px;
+      max-height: 90dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -901,6 +1160,7 @@
       gap: 6px;
       padding: 10px 20px 0;
       border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
     .tab-btn {
       padding: 9px 14px;
@@ -912,6 +1172,7 @@
       color: var(--text-muted);
       border-bottom: 3px solid transparent;
       cursor: pointer;
+      white-space: nowrap;
     }
     .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
 
@@ -919,7 +1180,7 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
     .form-group input, .form-group select {
       width: 100%;
@@ -933,6 +1194,35 @@
       font-weight: 600;
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
+
+    .sim-status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
@@ -954,15 +1244,28 @@
     .btn-amber { background: #f59e0b; color: #fff; }
     .btn-slate { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
 
-    .audio-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .audio-section-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin: 14px 0 8px;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .audio-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 10px; }
     .audio-table th, .audio-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
     .audio-table code { background: var(--surface-soft); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .audio-status { font-size: 0.74rem; font-weight: 700; margin-left: 6px; }
+    .audio-status.ok { color: var(--ontime-accent); }
+    .audio-status.miss { color: var(--late-accent); }
 
     .confetti-canvas { position: fixed; inset: 0; z-index: 850; pointer-events: none; }
 
     @media (max-width: 900px) {
       .stats-center { display: none; }
       .middle-grid { grid-template-columns: 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -975,7 +1278,7 @@
   <div class="start-card">
     <div style="font-size: 3rem; margin-bottom: 10px;">🏫✨</div>
     <h2>Papan Absensi Kelas 3C</h2>
-    <p>Sentuh tombol di bawah sekali untuk menyalakan suara sambutan otomatis, menjaga layar tablet tetap menyala, dan memuat data absensi hari ini.</p>
+    <p>Sentuh tombol di bawah sekali untuk menyalakan suara sambutan otomatis, survei Mood Meter pagi, menjaga layar tablet tetap menyala, dan memuat data absensi hari ini.</p>
     <button class="btn-primary" onclick="startBoard()">▶ Mulai Papan Absen Hari Ini</button>
     <div class="start-meta">Terhubung langsung ke Spreadsheet Absensi_Cila</div>
   </div>
@@ -990,14 +1293,10 @@
   <button class="btn-ghost" onclick="dismissHoliday()">Tetap Buka Papan Absensi</button>
 </div>
 
-<!-- 3. SPOTLIGHT POPUP SAAT TAP -->
+<!-- 3. SPOTLIGHT & SURVEI MOOD METER POPUP -->
 <div id="spotlightOverlay" class="spotlight-overlay">
   <div id="spotlightCard" class="spotlight-card">
-    <div id="spotAvatar" class="spot-avatar">A</div>
-    <div id="spotBadge" class="spot-badge">TEPAT WAKTU</div>
-    <div id="spotName" class="spot-name">NAMA SISWA</div>
-    <div id="spotMsg" class="spot-msg">Selamat pagi, semangat belajar hari ini!</div>
-    <div id="spotTime" class="spot-time">06:15:20 WIB</div>
+    <!-- Konten di-render dinamis (Mode Klasik untuk Pak Daffa/Dobel, Mode Mood Meter #07 untuk Siswa) -->
   </div>
 </div>
 
@@ -1082,6 +1381,7 @@
         <div id="clockTime" class="clock-time">00:00:00</div>
         <div id="clockDate" class="clock-date">-</div>
       </div>
+      <button id="quickMuteBtn" class="icon-btn" title="Senyapkan / Nyalakan Suara Cepat" onclick="toggleQuickMute()">🔊</button>
       <button class="icon-btn" title="Mode Layar Penuh" onclick="toggleFullscreen()">⛶</button>
       <button class="icon-btn" title="Pengaturan (PIN Guru)" onclick="requestPin('settings')">⚙️</button>
     </div>
@@ -1176,10 +1476,11 @@
     <div class="modal-tabs">
       <button class="tab-btn active" onclick="switchTab('tabConfig', this)">Koneksi & Aturan</button>
       <button class="tab-btn" onclick="switchTab('tabSim', this)">Simulator Uji Coba</button>
-      <button class="tab-btn" onclick="switchTab('tabAudio', this)">Daftar File MP3 (33 Kartu)</button>
+      <button class="tab-btn" onclick="switchTab('tabAudio', this)">Daftar File MP3 (Modular)</button>
     </div>
 
     <div class="modal-body">
+      <!-- TAB 1: KONFIGURASI -->
       <div id="tabConfig" class="tab-pane active">
         <div class="form-group">
           <label>URL Web App Google Apps Script</label>
@@ -1189,7 +1490,7 @@
           <label>URL Google Form Keterangan (Sakit / Izin / Alpha)</label>
           <input type="url" id="inpFormUrl">
         </div>
-        <div class="form-row">
+        <div class="form-row-3">
           <div class="form-group">
             <label>Batas Jam Telat (WIB)</label>
             <input type="time" id="inpLateTime">
@@ -1198,13 +1499,17 @@
             <label>Interval Cek Data (Detik)</label>
             <input type="number" id="inpPollSec" min="3" max="30">
           </div>
+          <div class="form-group">
+            <label>Auto-Tutup Survei Mood (Detik)</label>
+            <input type="number" id="inpSurveySec" min="4" max="30">
+          </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Mode Suara Sambutan</label>
+            <label>Mode Suara Sambutan (Modular 2-Bundle)</label>
             <select id="inpAudioMode">
-              <option value="mp3_tts">MP3 Lokal (audio/ID.mp3) → Cadangan Suara Browser</option>
-              <option value="mp3_chime">MP3 Lokal (audio/ID.mp3) → Cadangan Ding-Dong Saja</option>
+              <option value="mp3_tts">MP3 Modular (Bundle 1 + 2) → Cadangan Suara Browser</option>
+              <option value="mp3_skip_name">MP3 Bundle 2 Langsung (Skip Nama jika Bundle 1 belum ada)</option>
               <option value="tts_only">Suara Browser (TTS Indonesia) Saja</option>
               <option value="mute">Senyap (Tanpa Suara)</option>
             </select>
@@ -1223,10 +1528,17 @@
         </div>
       </div>
 
+      <!-- TAB 2: SIMULATOR -->
       <div id="tabSim" class="tab-pane">
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
-          Tes tampilan spotlight, suara, dan efek konfeti tanpa menempelkan kartu fisik (tidak mengubah isi Spreadsheet).
+          Uji popup Mood Meter #07, audio modular, dan efek konfeti tanpa menempelkan kartu fisik.
         </p>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkSimSendGas">
+          <span>Kirim hasil survei tes ke Spreadsheet (LOG_MOOD)</span>
+        </label>
+
         <div class="btn-row">
           <button class="btn btn-green" onclick="simulateTap('ontime')">✅ Tes Tap Tepat Waktu</button>
           <button class="btn btn-red" onclick="simulateTap('late')">⏰ Tes Tap Terlambat</button>
@@ -1234,17 +1546,30 @@
           <button class="btn btn-amber" onclick="simulateTap('teacher')">👨‍🏫 Tes Tap Pak Daffa</button>
           <button class="btn btn-slate" onclick="toggleHolidayPreview()">🌤️ Tes Layar Libur</button>
         </div>
+
+        <div class="sim-status-box" id="simGasResultBox">Status kirim LOG_MOOD terakhir: Belum ada percobaan kirim data.</div>
       </div>
 
+      <!-- TAB 3: DAFTAR FILE MP3 MODULAR -->
       <div id="tabAudio" class="tab-pane">
-        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
-          Nanti saat siap bikin rekaman, simpan file MP3 di dalam folder <code>audio/</code> di GitHub dengan nama persis seperti di bawah. Selama file belum ada, web otomatis memakai suara browser.
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">
+          Simpan semua file MP3 di dalam folder <code>audio/</code> di GitHub. Bundle 2 bisa di-upload duluan dan langsung jalan; Bundle 1 (nama siswa) bisa menyusul kapan saja.
         </p>
+
+        <div class="audio-section-title">📦 Bagian 1: Bundle 2 (7 File Reaksi Umum & Pak Daffa)</div>
         <table class="audio-table">
           <thead>
-            <tr><th>No</th><th>Nama</th><th>Nama File di Folder audio/</th><th>Uji</th></tr>
+            <tr><th>Fungsi</th><th>Nama File di Folder audio/</th><th>Uji File</th></tr>
           </thead>
-          <tbody id="audioListBody"></tbody>
+          <tbody id="audioBundle2Body"></tbody>
+        </table>
+
+        <div class="audio-section-title">👤 Bagian 2: Bundle 1 (File Nama Siswa — Tahan Ganti Kartu)</div>
+        <table class="audio-table">
+          <thead>
+            <tr><th>No</th><th>Nama Siswa</th><th>Nama File di Folder audio/</th><th>Uji File</th></tr>
+          </thead>
+          <tbody id="audioBundle1Body"></tbody>
         </table>
       </div>
     </div>
@@ -1253,7 +1578,7 @@
 
 <script>
   // =========================================================================
-  // 1. KONFIGURASI DEFAULT (SUDAH TERISI LINK GAS, FORM, & PIN PAK DAFFA)
+  // 1. KONFIGURASI DEFAULT & DATA MOOD METER #07 (RULER 4 KUADRAN)
   // =========================================================================
   const DEFAULT_CONFIG = {
     gasUrl: 'https://script.google.com/macros/s/AKfycbxZzGrH0uf8Zns_DjrMbD61-9oq5PoBYzflXNNl6lcKDYS3Lmt60rAHpDyOS9MNquAf/exec',
@@ -1261,16 +1586,74 @@
     adminPin: '200901',
     lateTime: '06:35',
     pollSeconds: 4,
+    surveyTimeoutSec: 10,
     audioMode: 'mp3_tts',
     theme: 'light',
-    teacherId: 'C7AB1B90',
     staticThreshold: 5
   };
+
+  const MOOD_OPTIONS = [
+    {
+      code: 'KUNING',
+      cls: 'kuning',
+      img: './img/mood-kuning.webp',
+      emoji: '🤩',
+      title: 'Semangat!',
+      sub: 'Senang & siap banget',
+      label: 'Semangat',
+      score: 4,
+      reaction: 'Mantap! Tularkan semangatmu ke teman-teman 3C ya!'
+    },
+    {
+      code: 'HIJAU',
+      cls: 'hijau',
+      img: './img/mood-hijau.webp',
+      emoji: '😌',
+      title: 'Tenang',
+      sub: 'Santai & nyaman',
+      label: 'Tenang',
+      score: 3,
+      reaction: 'Asyik! Siap belajar dengan tenang dan fokus hari ini!'
+    },
+    {
+      code: 'BIRU',
+      cls: 'biru',
+      img: './img/mood-biru.webp',
+      emoji: '🥱',
+      title: 'Ngantuk / Lemas',
+      sub: 'Capek atau sedih',
+      label: 'Ngantuk/Lemas',
+      score: 2,
+      reaction: 'Pelan-pelan aja ya hari ini, Pak Daffa temenin!'
+    },
+    {
+      code: 'MERAH',
+      cls: 'merah',
+      img: './img/mood-merah.webp',
+      emoji: '😤',
+      title: 'Kesal / Gelisah',
+      sub: 'Lagi kurang nyaman',
+      label: 'Kesal/Gelisah',
+      score: 1,
+      reaction: 'Tarik napas pelan dulu ya... semoga harimu membaik di kelas!'
+    }
+  ];
+
+  const BUNDLE2_FILES = [
+    { desc: 'Tepat Waktu (Acak 1)', file: 'tepat_1.mp3' },
+    { desc: 'Tepat Waktu (Acak 2)', file: 'tepat_2.mp3' },
+    { desc: 'Tepat Waktu (Acak 3)', file: 'tepat_3.mp3' },
+    { desc: 'Terlambat (Acak 1)',   file: 'telat_1.mp3' },
+    { desc: 'Terlambat (Acak 2)',   file: 'telat_2.mp3' },
+    { desc: 'Tap Dobel',            file: 'dobel.mp3' },
+    { desc: 'Khusus Pak Daffa 👨‍🏫', file: 'pak_daffa.mp3' }
+  ];
 
   // =========================================================================
   // 2. STATE APLIKASI
   // =========================================================================
   let config = loadConfig();
+  let lastNonMuteMode = config.audioMode === 'mute' ? 'mp3_tts' : config.audioMode;
   let appStarted = false;
   let currentDateIso = getLocalDateIso();
   let initialSynced = false;
@@ -1289,12 +1672,18 @@
   let lastPendingSig = '';
   let lastOntimeSig = '';
 
+  // State Antrean Spotlight & Survei Mood
   let spotlightQueue = [];
   let isSpotlightRunning = false;
+  let currentSpotlightEvent = null;
+  let activeMoodResolve = null;
+  let moodCountdownInterval = null;
+  let moodHandled = false;
+  let audioRunToken = 0;
 
   // State PIN Modal
   let pinBuffer = '';
-  let pendingPinAction = null; // 'form' | 'settings'
+  let pendingPinAction = null;
 
   // Audio Engine
   let audioCtx = null;
@@ -1305,22 +1694,32 @@
   // 3. INISIALISASI & JAM REALTIME
   // =========================================================================
   applyTheme();
+  updateQuickMuteButton();
   setInterval(tickClock, 1000);
   tickClock();
 
   function loadConfig() {
     try {
-      const saved = JSON.parse(localStorage.getItem('absensi3c_cfg_v2') || '{}');
+      const saved = JSON.parse(localStorage.getItem('absensi3c_cfg_v3') || localStorage.getItem('absensi3c_cfg_v2') || '{}');
       return {
         ...DEFAULT_CONFIG,
         ...saved,
         gasUrl: saved.gasUrl || DEFAULT_CONFIG.gasUrl,
         formUrl: saved.formUrl || DEFAULT_CONFIG.formUrl,
-        adminPin: DEFAULT_CONFIG.adminPin
+        adminPin: DEFAULT_CONFIG.adminPin,
+        surveyTimeoutSec: Math.max(4, parseInt(saved.surveyTimeoutSec, 10) || DEFAULT_CONFIG.surveyTimeoutSec)
       };
     } catch {
       return { ...DEFAULT_CONFIG };
     }
+  }
+
+  function persistConfig() {
+    localStorage.setItem('absensi3c_cfg_v3', JSON.stringify(config));
+  }
+
+  function isTeacher(id, nama) {
+    return String(nama || '').toUpperCase().includes('PAK DAFFA') || String(id || '').toUpperCase() === 'C7AB1B90';
   }
 
   async function startBoard() {
@@ -1359,6 +1758,26 @@
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
+  }
+
+  function toggleQuickMute() {
+    if (config.audioMode === 'mute') {
+      config.audioMode = lastNonMuteMode || 'mp3_tts';
+    } else {
+      lastNonMuteMode = config.audioMode;
+      config.audioMode = 'mute';
+      stopAllAudio();
+    }
+    persistConfig();
+    updateQuickMuteButton();
+  }
+
+  function updateQuickMuteButton() {
+    const btn = document.getElementById('quickMuteBtn');
+    const isMuted = config.audioMode === 'mute';
+    btn.textContent = isMuted ? '🔇' : '🔊';
+    btn.classList.toggle('muted', isMuted);
+    btn.title = isMuted ? 'Suara Senyap (Klik untuk Nyalakan)' : 'Suara Aktif (Klik untuk Senyapkan)';
   }
 
   function tickClock() {
@@ -1468,24 +1887,25 @@
       if (curCount > prevCount) {
         seenTapCounts[log.id] = curCount;
         const nama = log.nama || rosterMap[log.id] || 'SISWA';
-        const isTeacher = log.id === config.teacherId;
+        const teacherFlag = isTeacher(log.id, nama);
 
-        if (isTeacher) {
+        if (teacherFlag) {
           enqueueSpotlight({
             type: prevCount > 0 ? 'repeat' : 'teacher',
-            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap
+            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap, isSimulation: false
           });
         } else if (prevCount > 0) {
           enqueueSpotlight({
             type: 'repeat',
-            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap
+            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap, isSimulation: false
           });
         } else {
           const isLate = timeToSeconds(log.firstTap) > lateSec;
           enqueueSpotlight({
             type: isLate ? 'late' : 'ontime',
             id: log.id, nama, time: log.firstTap,
-            lateMinutes: isLate ? Math.ceil((timeToSeconds(log.firstTap) - lateSec) / 60) : 0
+            lateMinutes: isLate ? Math.ceil((timeToSeconds(log.firstTap) - lateSec) / 60) : 0,
+            isSimulation: false
           });
         }
       }
@@ -1507,11 +1927,11 @@
     document.getElementById('lateRuleBadge').textContent = `Lewat ${config.lateTime}`;
     document.getElementById('ontimeLimitLabel').textContent = config.lateTime;
 
-    const students = state.roster.filter(r => r.id !== config.teacherId);
+    const students = state.roster.filter(r => !isTeacher(r.id, r.nama));
     const logsById = Object.fromEntries(state.logs.map(l => [l.id, l]));
 
-    // Status Pak Daffa
-    const teacherLog = logsById[config.teacherId];
+    // Status Pak Daffa (deteksi lewat nama/ID)
+    const teacherLog = state.logs.find(l => isTeacher(l.id, l.nama));
     const tPill = document.getElementById('teacherPill');
     const tText = document.getElementById('teacherStatusText');
     if (teacherLog) {
@@ -1615,7 +2035,6 @@
       track.innerHTML = makeHtml();
     } else {
       const single = makeHtml();
-      // Pastikan tiap separuh cukup panjang untuk layar tablet lebar
       const repeatUnit = list.length < 10 ? single + single : single;
       track.innerHTML = repeatUnit + repeatUnit;
       const itemCount = list.length < 10 ? list.length * 2 : list.length;
@@ -1695,9 +2114,9 @@
     const lateSec = timeToSeconds(config.lateTime + ':00');
 
     el.innerHTML = sorted.map(l => {
-      const isTeacher = l.id === config.teacherId;
-      const isLate = !isTeacher && timeToSeconds(l.firstTap) > lateSec;
-      const icon = isTeacher ? '👨‍🏫' : isLate ? '⏰' : '✅';
+      const teacherFlag = isTeacher(l.id, l.nama);
+      const isLate = !teacherFlag && timeToSeconds(l.firstTap) > lateSec;
+      const icon = teacherFlag ? '👨‍🏫' : isLate ? '⏰' : '✅';
       return `
         <div class="recent-item">
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${icon} ${formatShortName(l.nama)}</span>
@@ -1774,7 +2193,7 @@
   }
 
   // =========================================================================
-  // 7. ANTREAN SPOTLIGHT & MESIN AUDIO
+  // 7. ANTREAN SPOTLIGHT & POPUP SURVEI MOOD METER #07
   // =========================================================================
   function enqueueSpotlight(event) {
     spotlightQueue.push(event);
@@ -1788,77 +2207,331 @@
     }
     isSpotlightRunning = true;
     const ev = spotlightQueue.shift();
+    currentSpotlightEvent = ev;
 
     const overlay = document.getElementById('spotlightOverlay');
     const card = document.getElementById('spotlightCard');
-    const avatar = document.getElementById('spotAvatar');
-    const badge = document.getElementById('spotBadge');
-    const nameEl = document.getElementById('spotName');
-    const msgEl = document.getElementById('spotMsg');
-    const timeEl = document.getElementById('spotTime');
 
-    card.className = 'spotlight-card ' + (ev.type === 'ontime' ? '' : ev.type);
-    avatar.textContent = ev.type === 'teacher' ? '👨‍🏫' : getInitials(ev.nama);
-    nameEl.textContent = ev.nama;
-    timeEl.textContent = `${ev.time} WIB`;
+    if (ev.type === 'ontime' || ev.type === 'late') {
+      // === MODE SURVEI MOOD METER #07 ===
+      card.className = 'spotlight-card mood-mode ' + (ev.type === 'late' ? 'late' : '');
+      const statusText = ev.type === 'late'
+        ? `⏰ TERLAMBAT ${formatLateDuration(ev.lateMinutes || 1)}`
+        : '✨ HADIR TEPAT WAKTU';
+      const greeting = ev.type === 'late'
+        ? `Besok usahakan datang sebelum jam ${config.lateTime} ya!`
+        : 'Hebat! Terima kasih sudah datang pagi.';
 
-    let ttsText = '';
-    if (ev.type === 'teacher') {
-      badge.textContent = 'WALI KELAS HADIR';
-      msgEl.textContent = 'Selamat datang Pak Daffa! Kelas 3C siap belajar hari ini.';
-      ttsText = 'Selamat datang Pak Daffa, semangat mengajar hari ini!';
-      fireConfetti();
-    } else if (ev.type === 'ontime') {
-      badge.textContent = '✨ HADIR TEPAT WAKTU';
-      msgEl.textContent = 'Hebat! Terima kasih sudah datang pagi.';
-      ttsText = `Halo ${toTitleCase(ev.nama)}, terima kasih sudah hadir tepat waktu!`;
-      fireConfetti();
-    } else if (ev.type === 'late') {
-      badge.textContent = `⏰ TERLAMBAT ${formatLateDuration(ev.lateMinutes)}`;
-      msgEl.textContent = `Besok usahakan datang sebelum jam ${config.lateTime} ya!`;
-      ttsText = `${toTitleCase(ev.nama)}, kamu hadir terlambat. Besok lebih pagi ya!`;
+      card.innerHTML = `
+        <div class="mood-top-row">
+          <span class="spot-badge">${statusText}</span>
+          <span class="mood-time-pill">${ev.time} WIB</span>
+        </div>
+        <div class="mood-student-header">
+          <div class="mood-avatar-sm">${getInitials(ev.nama)}</div>
+          <div style="min-width:0;">
+            <div class="mood-student-name">${ev.nama}</div>
+            <div class="mood-student-greeting">${greeting}</div>
+          </div>
+        </div>
+        <div id="moodInteractiveArea">
+          <div class="mood-prompt">Bagaimana perasaanmu pagi ini? Sentuh satu gambar ya!</div>
+          <div class="mood-grid">
+            ${MOOD_OPTIONS.map((m, idx) => `
+              <button type="button" class="mood-btn ${m.cls}" onclick="handleMoodSelect(${idx})">
+                <div class="mood-visual">
+                  <img src="${m.img}" alt="${m.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                  <span class="mood-emoji-fallback">${m.emoji}</span>
+                </div>
+                <div class="mood-btn-title">${m.title}</div>
+                <div class="mood-btn-sub">${m.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="mood-footer">
+            <div class="mood-progress-wrap">
+              <div class="mood-progress-meta">
+                <span>Menunggu pilihan mood...</span>
+                <span id="moodSecLabel">${config.surveyTimeoutSec} dtk</span>
+              </div>
+              <div class="mood-progress-track">
+                <div id="moodProgressBar" class="mood-progress-bar"></div>
+              </div>
+            </div>
+            <button type="button" class="btn-skip-mood" onclick="skipMoodSurvey()">Lewati ✕</button>
+          </div>
+        </div>
+      `;
+
+      overlay.classList.add('show');
+      if (ev.type === 'ontime') fireConfetti();
+
+      // Jalankan audio modular secara paralel agar TIDAK memblokir klik mood
+      playWelcomeAudioModular(ev);
+
+      // Tunggu siswa memilih mood, klik Lewati, atau timeout habis
+      await waitForMoodInteraction(config.surveyTimeoutSec);
+
+      stopAllAudio();
+      overlay.classList.remove('show');
+      await sleep(260);
     } else {
-      badge.textContent = '🔁 SUDAH ABSEN TADI';
-      msgEl.textContent = `Kartumu sudah tercatat sejak jam ${(ev.firstTap || ev.time).slice(0,5)} WIB.`;
-      ttsText = `${toTitleCase(ev.nama)}, kamu sudah absen tadi.`;
+      // === MODE KLASIK (PAK DAFFA & TAP DOBEL) ===
+      card.className = 'spotlight-card ' + ev.type;
+      const isTeacherEv = ev.type === 'teacher';
+      const badge = isTeacherEv ? 'WALI KELAS HADIR' : '🔁 SUDAH ABSEN TADI';
+      const msg = isTeacherEv
+        ? 'Selamat datang Pak Daffa! Kelas 3C siap belajar hari ini.'
+        : `Kartumu sudah tercatat sejak jam ${(ev.firstTap || ev.time).slice(0,5)} WIB.`;
+
+      card.innerHTML = `
+        <div class="spot-avatar">${isTeacherEv ? '👨‍🏫' : getInitials(ev.nama)}</div>
+        <div class="spot-badge">${badge}</div>
+        <div class="spot-name">${ev.nama}</div>
+        <div class="spot-msg">${msg}</div>
+        <div class="spot-time">${ev.time} WIB</div>
+      `;
+
+      overlay.classList.add('show');
+      if (isTeacherEv) fireConfetti();
+
+      playWelcomeAudioModular(ev);
+      await sleep(isTeacherEv ? 3600 : 2600);
+
+      stopAllAudio();
+      overlay.classList.remove('show');
+      await sleep(260);
     }
 
-    overlay.classList.add('show');
-    await playWelcomeAudio(ev, ttsText);
-    await sleep(ev.type === 'repeat' ? 2800 : 4200);
-    overlay.classList.remove('show');
-    await sleep(300);
-
+    currentSpotlightEvent = null;
     processSpotlightQueue();
   }
 
-  async function playWelcomeAudio(ev, fallbackText) {
-    if (config.audioMode === 'mute') return;
-    playChime(ev.type);
-    await sleep(320);
+  function waitForMoodInteraction(timeoutSec) {
+    return new Promise(resolve => {
+      moodHandled = false;
+      activeMoodResolve = resolve;
 
-    if (config.audioMode === 'tts_only') {
-      speakIndonesian(fallbackText);
-      return;
-    }
+      const totalMs = Math.max(4, timeoutSec) * 1000;
+      const startTs = Date.now();
+      const bar = document.getElementById('moodProgressBar');
+      const secLbl = document.getElementById('moodSecLabel');
 
-    if (ev.type === 'repeat') {
-      if (config.audioMode === 'mp3_tts') speakIndonesian(fallbackText);
-      return;
-    }
+      clearInterval(moodCountdownInterval);
+      moodCountdownInterval = setInterval(() => {
+        if (moodHandled) {
+          clearInterval(moodCountdownInterval);
+          return;
+        }
+        const elapsed = Date.now() - startTs;
+        const remainMs = Math.max(0, totalMs - elapsed);
+        if (bar) bar.style.width = `${(remainMs / totalMs) * 100}%`;
+        if (secLbl) secLbl.textContent = `${Math.ceil(remainMs / 1000)} dtk`;
 
-    const played = await tryPlayMp3(`./audio/${ev.id}.mp3`);
-    if (!played && config.audioMode === 'mp3_tts') {
-      speakIndonesian(fallbackText);
+        if (remainMs <= 0) {
+          clearInterval(moodCountdownInterval);
+          finishMoodInteraction();
+        }
+      }, 100);
+    });
+  }
+
+  function finishMoodInteraction() {
+    if (activeMoodResolve) {
+      const fn = activeMoodResolve;
+      activeMoodResolve = null;
+      fn();
     }
   }
 
-  function tryPlayMp3(src) {
+  function skipMoodSurvey() {
+    if (moodHandled) return;
+    moodHandled = true;
+    clearInterval(moodCountdownInterval);
+    finishMoodInteraction();
+  }
+
+  async function handleMoodSelect(moodIdx) {
+    if (moodHandled || !currentSpotlightEvent) return;
+    moodHandled = true;
+    clearInterval(moodCountdownInterval);
+
+    const mood = MOOD_OPTIONS[moodIdx];
+    const ev = currentSpotlightEvent;
+
+    playChime('pop');
+    if (mood.code === 'KUNING') fireConfetti();
+
+    const shouldSendToGas = !ev.isSimulation || Boolean(document.getElementById('chkSimSendGas')?.checked);
+    const initialSyncText = shouldSendToGas
+      ? '⏳ Menyimpan ke LOG_MOOD...'
+      : '🧪 Mode Simulasi (tidak disimpan)';
+
+    const area = document.getElementById('moodInteractiveArea');
+    if (area) {
+      area.innerHTML = `
+        <div class="mood-reaction-box">
+          <div class="mood-reaction-visual">
+            <img src="${mood.img}" alt="${mood.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="mood-emoji-fallback">${mood.emoji}</span>
+          </div>
+          <div class="mood-reaction-title">${mood.title}</div>
+          <div class="mood-reaction-msg">${mood.reaction}</div>
+          <div id="moodSyncPill" class="mood-sync-pill">${initialSyncText}</div>
+        </div>
+      `;
+    }
+
+    if (shouldSendToGas) {
+      sendMoodToGas(ev, mood).then(result => {
+        const pill = document.getElementById('moodSyncPill');
+        if (!pill) return;
+        if (result.ok) {
+          pill.className = 'mood-sync-pill ok';
+          pill.textContent = '✓ Tersimpan di Spreadsheet (LOG_MOOD)';
+        } else {
+          pill.className = 'mood-sync-pill warn';
+          pill.textContent = '⚠️ GAS belum mendukung save_mood';
+        }
+      });
+    }
+
+    await sleep(1800);
+    finishMoodInteraction();
+  }
+
+  async function sendMoodToGas(ev, mood) {
+    const params = new URLSearchParams({
+      action: 'save_mood',
+      id: ev.id || '',
+      nama: ev.nama || '',
+      jam_tap: ev.time || '',
+      status_hadir: ev.type === 'late' ? 'TERLAMBAT' : 'TEPAT WAKTU',
+      kuadran: mood.code,
+      label: mood.label,
+      skor: String(mood.score)
+    });
+
+    const url = `${config.gasUrl}?${params.toString()}`;
+    const simBox = document.getElementById('simGasResultBox');
+
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      const isOk = Boolean(data && (data.ok || data.saved || data.status === 'ok'));
+      if (simBox) {
+        simBox.textContent = `Hasil GAS save_mood (${new Date().toLocaleTimeString('id-ID')}):\n${JSON.stringify(data, null, 2)}`;
+      }
+      return { ok: isOk, data };
+    } catch (err) {
+      if (simBox) {
+        simBox.textContent = `Gagal kirim ke GAS (${new Date().toLocaleTimeString('id-ID')}):\n${err.message}`;
+      }
+      return { ok: false, error: err.message };
+    }
+  }
+
+  // =========================================================================
+  // 8. MESIN AUDIO MODULAR 2-BUNDLE (NON-BLOCKING)
+  // =========================================================================
+  function stopAllAudio() {
+    audioRunToken++;
+    try {
+      voicePlayer.pause();
+      voicePlayer.onended = null;
+      voicePlayer.onerror = null;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
+  async function playWelcomeAudioModular(ev) {
+    if (config.audioMode === 'mute') return;
+    const token = ++audioRunToken;
+
+    playChime(ev.type);
+    await sleep(300);
+    if (token !== audioRunToken) return;
+
+    const firstName = getFirstName(ev.nama);
+    const fullTts = buildFallbackTts(ev, firstName);
+
+    if (config.audioMode === 'tts_only') {
+      speakIndonesian(fullTts);
+      return;
+    }
+
+    // === KHUSUS PAK DAFFA ===
+    if (ev.type === 'teacher') {
+      const played1 = await tryPlayMp3('./audio/pak_daffa.mp3', token);
+      if (token !== audioRunToken) return;
+      if (!played1) {
+        const played2 = await tryPlayMp3('./audio/C7AB1B90.mp3', token);
+        if (token !== audioRunToken) return;
+        if (!played2 && config.audioMode === 'mp3_tts') {
+          speakIndonesian(fullTts);
+        }
+      }
+      return;
+    }
+
+    // === SISWA: BUNDLE 1 (NAMA) -> BUNDLE 2 (REAKSI) ===
+    const nameSlug = slugifyName(ev.nama);
+    const playedName = await tryPlayMp3(`./audio/${nameSlug}.mp3`, token);
+    if (token !== audioRunToken) return;
+
+    if (!playedName && config.audioMode === 'mp3_tts') {
+      await speakIndonesianAsync(`Halo, ${firstName}!`, token);
+      if (token !== audioRunToken) return;
+    }
+
+    // Mainkan Bundle 2 (acak untuk ontime/late)
+    const bundle2Candidates = getBundle2Candidates(ev.type);
+    let playedBundle2 = false;
+    for (const src of bundle2Candidates) {
+      if (token !== audioRunToken) return;
+      const ok = await tryPlayMp3(src, token);
+      if (ok) {
+        playedBundle2 = true;
+        break;
+      }
+    }
+
+    if (token !== audioRunToken) return;
+    if (!playedBundle2 && config.audioMode === 'mp3_tts') {
+      const reactTts = ev.type === 'ontime'
+        ? 'Hebat, kamu datang tepat waktu! Yuk pilih perasaanmu hari ini!'
+        : ev.type === 'late'
+          ? 'Hari ini agak kesiangan ya, besok lebih pagi! Yuk pilih perasaanmu dulu.'
+          : 'Kamu sudah absen tadi, semangat belajar ya!';
+      speakIndonesian(reactTts);
+    }
+  }
+
+  function getBundle2Candidates(type) {
+    if (type === 'ontime') return shuffleArray(['./audio/tepat_1.mp3', './audio/tepat_2.mp3', './audio/tepat_3.mp3']);
+    if (type === 'late') return shuffleArray(['./audio/telat_1.mp3', './audio/telat_2.mp3']);
+    return ['./audio/dobel.mp3'];
+  }
+
+  function buildFallbackTts(ev, firstName) {
+    if (ev.type === 'teacher') return 'Selamat datang Pak Daffa, semangat mengajar kelas tiga C hari ini!';
+    if (ev.type === 'ontime') return `Halo ${firstName}, terima kasih sudah hadir tepat waktu! Yuk pilih perasaanmu hari ini.`;
+    if (ev.type === 'late') return `Halo ${firstName}, hari ini agak kesiangan ya. Besok lebih pagi, yuk pilih perasaanmu dulu!`;
+    return `Halo ${firstName}, kamu sudah absen tadi.`;
+  }
+
+  function tryPlayMp3(src, token) {
     return new Promise(resolve => {
+      if (token !== undefined && token !== audioRunToken) {
+        resolve(false);
+        return;
+      }
       let settled = false;
+      let fallbackTimer = null;
       const done = (ok) => {
         if (settled) return;
         settled = true;
+        clearTimeout(fallbackTimer);
         voicePlayer.onended = null;
         voicePlayer.onerror = null;
         resolve(ok);
@@ -1872,9 +2545,11 @@
 
       const p = voicePlayer.play();
       if (p && typeof p.then === 'function') {
-        p.then(() => setTimeout(() => done(true), 6000)).catch(() => done(false));
+        p.then(() => {
+          fallbackTimer = setTimeout(() => done(true), 6500);
+        }).catch(() => done(false));
       } else {
-        setTimeout(() => done(false), 1500);
+        fallbackTimer = setTimeout(() => done(false), 1500);
       }
     });
   }
@@ -1885,10 +2560,34 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'id-ID';
-      u.rate = 1.02;
+      u.rate = 1.03;
       u.pitch = 1.05;
       window.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  function speakIndonesianAsync(text, token) {
+    return new Promise(resolve => {
+      if (!('speechSynthesis' in window) || token !== audioRunToken) {
+        resolve();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        u.rate = 1.05;
+        u.pitch = 1.05;
+        let doneFlag = false;
+        const finish = () => { if (!doneFlag) { doneFlag = true; resolve(); } };
+        u.onend = finish;
+        u.onerror = finish;
+        setTimeout(finish, 2400);
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        resolve();
+      }
+    });
   }
 
   function playChime(type) {
@@ -1897,10 +2596,11 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
       const patterns = {
-        ontime:  [[523.25, 0, 0.14], [659.25, 0.12, 0.16], [783.99, 0.24, 0.28]],
-        teacher: [[523.25, 0, 0.12], [659.25, 0.1, 0.12], [783.99, 0.2, 0.14], [1046.5, 0.32, 0.35]],
-        late:    [[440, 0, 0.18], [349.23, 0.2, 0.28]],
+        ontime:  [[523.25, 0, 0.14], [659.25, 0.12, 0.16], [783.99, 0.24, 0.26]],
+        teacher: [[523.25, 0, 0.12], [659.25, 0.1, 0.12], [783.99, 0.2, 0.14], [1046.5, 0.32, 0.32]],
+        late:    [[440, 0, 0.18], [349.23, 0.2, 0.26]],
         repeat:  [[587.33, 0, 0.1], [587.33, 0.14, 0.12]],
+        pop:     [[659.25, 0, 0.08], [987.77, 0.07, 0.16]],
         start:   [[440, 0, 0.12], [554.37, 0.12, 0.2]]
       };
       (patterns[type] || patterns.ontime).forEach(([freq, delay, dur]) => {
@@ -1920,7 +2620,7 @@
   }
 
   // =========================================================================
-  // 8. HARI LIBUR & PENGATURAN
+  // 9. HARI LIBUR, PENGATURAN & SIMULATOR
   // =========================================================================
   function checkHolidayOverlay() {
     const day = new Date().getDay();
@@ -1943,9 +2643,10 @@
     document.getElementById('inpFormUrl').value = config.formUrl;
     document.getElementById('inpLateTime').value = config.lateTime;
     document.getElementById('inpPollSec').value = config.pollSeconds;
+    document.getElementById('inpSurveySec').value = config.surveyTimeoutSec;
     document.getElementById('inpAudioMode').value = config.audioMode;
     document.getElementById('inpTheme').value = config.theme;
-    populateAudioTable();
+    populateAudioTables();
     document.getElementById('settingsModal').classList.add('show');
   }
 
@@ -1965,11 +2666,14 @@
     config.formUrl = document.getElementById('inpFormUrl').value.trim() || DEFAULT_CONFIG.formUrl;
     config.lateTime = document.getElementById('inpLateTime').value || '06:35';
     config.pollSeconds = Math.max(3, parseInt(document.getElementById('inpPollSec').value, 10) || 4);
+    config.surveyTimeoutSec = Math.max(4, parseInt(document.getElementById('inpSurveySec').value, 10) || 10);
     config.audioMode = document.getElementById('inpAudioMode').value;
+    if (config.audioMode !== 'mute') lastNonMuteMode = config.audioMode;
     config.theme = document.getElementById('inpTheme').value;
 
-    localStorage.setItem('absensi3c_cfg_v2', JSON.stringify(config));
+    persistConfig();
     applyTheme();
+    updateQuickMuteButton();
     lastPendingSig = '';
     lastOntimeSig = '';
     closeSettings();
@@ -1986,43 +2690,72 @@
     document.body.classList.toggle('dark', config.theme === 'dark');
   }
 
-  function populateAudioTable() {
-    const tbody = document.getElementById('audioListBody');
-    tbody.innerHTML = state.roster.map((r, i) => `
+  function populateAudioTables() {
+    // Bagian 1: Bundle 2
+    const b2 = document.getElementById('audioBundle2Body');
+    b2.innerHTML = BUNDLE2_FILES.map((item, idx) => `
       <tr>
-        <td>${i + 1}</td>
-        <td><b>${r.nama}</b>${r.id === config.teacherId ? ' 👨‍🏫' : ''}</td>
-        <td><code>audio/${r.id}.mp3</code></td>
-        <td><button class="btn btn-slate" style="padding:4px 10px; font-size:0.74rem;" onclick="testSingleAudio('${r.id}', '${r.nama.replace(/'/g, '')}')">▶ Tes</button></td>
+        <td><b>${item.desc}</b></td>
+        <td><code>audio/${item.file}</code></td>
+        <td>
+          <button class="btn btn-slate" style="padding:4px 10px; font-size:0.74rem;" onclick="testAudioFile('./audio/${item.file}', 'b2_st_${idx}')">▶ Tes</button>
+          <span id="b2_st_${idx}" class="audio-status"></span>
+        </td>
       </tr>
     `).join('');
+
+    // Bagian 2: Bundle 1 (Nama Siswa)
+    const b1 = document.getElementById('audioBundle1Body');
+    const students = state.roster.filter(r => !isTeacher(r.id, r.nama));
+    if (students.length === 0) {
+      b1.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);">Data siswa belum termuat. Klik "Mulai Papan Absen" terlebih dahulu.</td></tr>`;
+      return;
+    }
+    b1.innerHTML = students.map((r, i) => {
+      const slug = slugifyName(r.nama);
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td><b>${r.nama}</b></td>
+          <td><code>audio/${slug}.mp3</code></td>
+          <td>
+            <button class="btn btn-slate" style="padding:4px 10px; font-size:0.74rem;" onclick="testAudioFile('./audio/${slug}.mp3', 'b1_st_${i}')">▶ Tes</button>
+            <span id="b1_st_${i}" class="audio-status"></span>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  async function testSingleAudio(id, nama) {
-    const ok = await tryPlayMp3(`./audio/${id}.mp3`);
-    if (!ok) {
-      speakIndonesian(`Halo ${toTitleCase(nama)}, selamat pagi!`);
+  async function testAudioFile(src, statusId) {
+    const stEl = document.getElementById(statusId);
+    if (stEl) { stEl.className = 'audio-status'; stEl.textContent = '⏳...'; }
+    stopAllAudio();
+    const ok = await tryPlayMp3(src, audioRunToken);
+    if (stEl) {
+      stEl.className = 'audio-status ' + (ok ? 'ok' : 'miss');
+      stEl.textContent = ok ? '✓ Ketemu' : '✗ Belum ada';
     }
   }
 
   function simulateTap(kind) {
     closeSettings();
-    const pick = state.roster.find(r => kind === 'teacher' ? r.id === config.teacherId : r.id !== config.teacherId)
-      || { id: '89E2BEA6', nama: 'ABIZAR MAJID' };
+    const teacherPick = state.roster.find(r => isTeacher(r.id, r.nama)) || { id: 'C7AB1B90', nama: 'PAK DAFFA' };
+    const studentPick = state.roster.find(r => !isTeacher(r.id, r.nama)) || { id: '89E2BEA6', nama: 'ABIZAR MAJID' };
 
     if (kind === 'teacher') {
-      enqueueSpotlight({ type: 'teacher', id: pick.id, nama: pick.nama, time: '06:10:00' });
+      enqueueSpotlight({ type: 'teacher', id: teacherPick.id, nama: teacherPick.nama, time: '06:10:00', isSimulation: true });
     } else if (kind === 'ontime') {
-      enqueueSpotlight({ type: 'ontime', id: pick.id, nama: pick.nama, time: '06:15:20' });
+      enqueueSpotlight({ type: 'ontime', id: studentPick.id, nama: studentPick.nama, time: '06:15:20', isSimulation: true });
     } else if (kind === 'late') {
-      enqueueSpotlight({ type: 'late', id: pick.id, nama: pick.nama, time: '06:48:10', lateMinutes: 13 });
+      enqueueSpotlight({ type: 'late', id: studentPick.id, nama: studentPick.nama, time: '06:48:10', lateMinutes: 13, isSimulation: true });
     } else {
-      enqueueSpotlight({ type: 'repeat', id: pick.id, nama: pick.nama, time: '06:50:00', firstTap: '06:15:20' });
+      enqueueSpotlight({ type: 'repeat', id: studentPick.id, nama: studentPick.nama, time: '06:50:00', firstTap: '06:15:20', isSimulation: true });
     }
   }
 
   // =========================================================================
-  // 9. KONFETI & UTILITAS
+  // 10. KONFETI & UTILITAS
   // =========================================================================
   function fireConfetti() {
     const canvas = document.getElementById('confettiCanvas');
@@ -2081,6 +2814,24 @@
     const parts = String(fullName || '').trim().split(/\s+/);
     if (parts.length <= 2) return toTitleCase(fullName);
     return toTitleCase(`${parts[0]} ${parts[1]} ${parts[2][0]}.`);
+  }
+  function getFirstName(fullName) {
+    const first = String(fullName || '').trim().split(/\s+/)[0] || 'Teman';
+    return toTitleCase(first);
+  }
+  function slugifyName(name) {
+    return String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  }
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
   function toTitleCase(str) {
     return String(str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
