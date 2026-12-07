@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Papan Absensi Pintar • Kelas 3C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+
+      --pending-bg: #fffbeb;
+      --pending-border: #fcd34d;
+      --pending-text: #92400e;
+      --pending-accent: #f59e0b;
+
+      --ontime-bg: #ecfdf5;
+      --ontime-border: #6ee7b7;
+      --ontime-text: #065f46;
+      --ontime-accent: #10b981;
+
+      --late-bg: #fef2f2;
+      --late-border: #fca5a5;
+      --late-text: #991b1b;
+      --late-accent: #ef4444;
+
+      --sakit-bg: #eff6ff;
+      --sakit-text: #1d4ed8;
+      --izin-bg: #f5f3ff;
+      --izin-text: #6d28d9;
+      --alpha-bg: #f1f5f9;
+      --alpha-text: #334155;
+
+      --brand: #2563eb;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-soft: #1a2540;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #24324d;
+
+      --pending-bg: #2a2112;
+      --pending-border: #b45309;
+      --pending-text: #fde68a;
+
+      --ontime-bg: #0d2b24;
+      --ontime-border: #059669;
+      --ontime-text: #a7f3d0;
+
+      --late-bg: #2c1418;
+      --late-border: #b91c1c;
+      --late-text: #fecaca;
+
+      --sakit-bg: #172554;
+      --sakit-text: #93c5fd;
+      --izin-bg: #2e1065;
+      --izin-text: #c4b5fd;
+      --alpha-bg: #1e293b;
+      --alpha-text: #cbd5e1;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* ================= LAYOUT UTAMA ================= */
+    .app {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      height: 100dvh;
+      padding: 10px 14px;
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-title h1 {
+      font-size: clamp(1rem, 1.5vw, 1.3rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .sync-dot.offline { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+
+    .teacher-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .teacher-pill.present {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .stats-center {
+      flex: 1;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stats-chips {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip.green { background: var(--ontime-bg); color: var(--ontime-text); }
+    .chip.red { background: var(--late-bg); color: var(--late-text); }
+    .chip.blue { background: var(--sakit-bg); color: var(--sakit-text); }
+    .chip.amber { background: var(--pending-bg); color: var(--pending-text); }
+
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .prog-ontime { background: var(--ontime-accent); transition: width 0.5s ease; }
+    .prog-late { background: var(--late-accent); transition: width 0.5s ease; }
+    .prog-excused { background: #3b82f6; transition: width 0.5s ease; }
+
+    .clock-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-box { text-align: right; }
+    .clock-time {
+      font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .clock-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* ================= JALUR MARQUEE (ATAS & BAWAH) ================= */
+    .lane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+      min-height: 76px;
+    }
+
+    .lane.pending-lane { border-left: 6px solid var(--pending-accent); }
+    .lane.ontime-lane { border-left: 6px solid var(--ontime-accent); }
+
+    .lane-label {
+      flex-shrink: 0;
+      width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-right: 1px solid var(--border);
+      padding-right: 12px;
+    }
+
+    .lane-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pending-lane .lane-title { color: var(--pending-text); }
+    .ontime-lane .lane-title { color: var(--ontime-text); }
+
+    .lane-count { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+    .lane-hint { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+    }
+
+    .marquee-viewport.static-mode {
+      mask-image: none;
+      -webkit-mask-image: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .marquee-track.scrolling {
+      animation: scrollLeft var(--duration, 32s) linear infinite;
+    }
+
+    @keyframes scrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .student-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      border: 1.5px solid transparent;
+    }
+
+    .student-pill.pending {
+      background: var(--pending-bg);
+      border-color: var(--pending-border);
+      color: var(--pending-text);
+    }
+
+    .student-pill.pending.highlight-few {
+      font-size: 1.02rem;
+      padding: 11px 18px;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
+    }
+
+    .student-pill.ontime {
+      background: var(--ontime-bg);
+      border-color: var(--ontime-border);
+      color: var(--ontime-text);
+    }
+
+    .pill-time {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lane-empty-msg {
+      width: 100%;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ontime-text);
+      padding: 8px;
+    }
+
+    /* ================= ZONA TENGAH ================= */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-tag.red { background: var(--late-bg); color: var(--late-text); }
+    .badge-tag.green { background: var(--ontime-bg); color: var(--ontime-text); }
+
+    /* Panel Kiri */
+    .left-split {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .late-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      align-content: start;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .late-card {
+      background: var(--late-bg);
+      border: 1.5px solid var(--late-border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .late-name { font-weight: 800; font-size: 0.86rem; color: var(--late-text); line-height: 1.2; }
+    .late-meta { text-align: right; flex-shrink: 0; }
+    .late-clock { font-size: 0.82rem; font-weight: 800; color: var(--late-text); font-variant-numeric: tabular-nums; }
+    .late-diff {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--late-accent);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .empty-box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 6px;
+      padding: 16px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+    }
+    .empty-box .big-emoji { font-size: 2rem; }
+    .empty-box strong { color: var(--text); font-size: 0.92rem; }
+    .empty-box span { font-size: 0.78rem; }
+
+    .excused-bar {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .excused-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .excused-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 74px; overflow-y: auto; }
+
+    .excused-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .excused-chip.SAKIT { background: var(--sakit-bg); color: var(--sakit-text); }
+    .excused-chip.IZIN { background: var(--izin-bg); color: var(--izin-text); }
+    .excused-chip.ALPHA { background: var(--alpha-bg); color: var(--alpha-text); }
+
+    /* Panel Kanan */
+    .right-content {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .podium-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .podium-card.rank-1 { border-color: #fbbf24; background: linear-gradient(180deg, rgba(251,191,36,0.16), transparent); }
+    .podium-card.rank-2 { border-color: #94a3b8; }
+    .podium-card.rank-3 { border-color: #d97706; }
+
+    .podium-medal { font-size: 1.35rem; line-height: 1; }
+    .podium-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .podium-time {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ontime-text);
+      background: var(--ontime-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom-right-split {
+      display: grid;
+      grid-template-columns: 1fr 175px;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .recent-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .recent-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .recent-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 5px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* Kotak Tombol Khusus Guru (Input Sakit / Izin / Alpha) */
+    .teacher-action-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .teacher-action-box:active { transform: scale(0.96); }
+
+    .teacher-action-box.highlight {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+    }
+
+    .teacher-action-icon { font-size: 2rem; line-height: 1; }
+    .teacher-action-title { font-size: 0.84rem; font-weight: 800; line-height: 1.25; }
+    .teacher-action-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      opacity: 0.82;
+      line-height: 1.3;
+    }
+    .pin-lock-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+    }
+    .teacher-action-box.highlight .pin-lock-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* ================= OVERLAY START ================= */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .start-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 28px;
+      padding: 36px 42px;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .start-card h2 { font-size: 1.9rem; font-weight: 800; margin-bottom: 8px; }
+    .start-card p { color: #cbd5e1; font-size: 0.96rem; line-height: 1.5; margin-bottom: 24px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 32px;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+      width: 100%;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .start-meta { margin-top: 16px; font-size: 0.78rem; color: #94a3b8; }
+
+    /* ================= SPOTLIGHT POPUP ================= */
+    .spotlight-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .spotlight-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
+
+    .spotlight-card {
+      background: var(--surface);
+      border-radius: 30px;
+      padding: 34px 44px;
+      max-width: 640px;
+      width: 100%;
+      text-align: center;
+      border: 4px solid var(--ontime-accent);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .spotlight-card.late { border-color: var(--late-accent); }
+    .spotlight-card.repeat { border-color: #3b82f6; }
+    .spotlight-card.teacher { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb, #ffffff); color: #0f172a; }
+
+    .spot-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .spotlight-card.late .spot-avatar { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .spotlight-card.repeat .spot-avatar { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .spotlight-card.teacher .spot-avatar { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+    .spot-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: var(--ontime-bg);
+      color: var(--ontime-text);
+    }
+    .spotlight-card.late .spot-badge { background: var(--late-bg); color: var(--late-text); }
+    .spotlight-card.repeat .spot-badge { background: var(--sakit-bg); color: var(--sakit-text); }
+    .spotlight-card.teacher .spot-badge { background: #fef3c7; color: #92400e; }
+
+    .spot-name { font-size: clamp(1.7rem, 3.2vw, 2.45rem); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+    .spot-msg { font-size: 1.05rem; color: var(--text-muted); font-weight: 600; }
+    .spot-time { margin-top: 14px; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* ================= MODE HARI LIBUR ================= */
+    .holiday-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+    }
+    .holiday-overlay.show { display: flex; }
+    .holiday-clock { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+    .holiday-date { font-size: 1.4rem; font-weight: 700; margin: 10px 0 22px; opacity: 0.92; }
+    .holiday-pill { background: rgba(255,255,255,0.2); padding: 12px 26px; border-radius: 999px; font-size: 1.15rem; font-weight: 800; margin-bottom: 24px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= MODAL UMUM, PIN & GOOGLE FORM ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    /* PIN Modal */
+    .pin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    }
+    .pin-card.shake { animation: shake 0.35s ease; }
+    .pin-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+    .pin-sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--brand); border-color: var(--brand); transform: scale(1.1); }
+
+    .pin-error {
+      min-height: 18px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--late-accent);
+      margin-bottom: 10px;
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pin-key {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pin-key:active { background: var(--brand); color: #fff; transform: scale(0.95); }
+    .pin-key.fn { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Form Embedded Modal */
+    .form-modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 780px;
+      height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .form-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* Settings Modal */
+    .modal-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 800; }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 14px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-slate { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+
+    .audio-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .audio-table th, .audio-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    .audio-table code { background: var(--surface-soft); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+
+    .confetti-canvas { position: fixed; inset: 0; z-index: 850; pointer-events: none; }
+
+    @media (max-width: 900px) {
+      .stats-center { display: none; }
+      .middle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<!-- 1. OVERLAY MULAI (UNLOCK AUDIO & WAKE LOCK ANDROID) -->
+<div id="startOverlay" class="start-overlay">
+  <div class="start-card">
+    <div style="font-size: 3rem; margin-bottom: 10px;">🏫✨</div>
+    <h2>Papan Absensi Kelas 3C</h2>
+    <p>Sentuh tombol di bawah sekali untuk menyalakan suara sambutan otomatis, menjaga layar tablet tetap menyala, dan memuat data absensi hari ini.</p>
+    <button class="btn-primary" onclick="startBoard()">▶ Mulai Papan Absen Hari Ini</button>
+    <div class="start-meta">Terhubung langsung ke Spreadsheet Absensi_Cila</div>
+  </div>
+</div>
+
+<!-- 2. MODE HARI LIBUR -->
+<div id="holidayOverlay" class="holiday-overlay">
+  <div style="font-size: 4rem; margin-bottom: 10px;">🌤️</div>
+  <div class="holiday-clock" id="holidayClock">00:00:00</div>
+  <div class="holiday-date" id="holidayDate">-</div>
+  <div class="holiday-pill">Hari Libur Sekolah • Selamat Beristirahat, Kelas 3C!</div>
+  <button class="btn-ghost" onclick="dismissHoliday()">Tetap Buka Papan Absensi</button>
+</div>
+
+<!-- 3. SPOTLIGHT POPUP SAAT TAP -->
+<div id="spotlightOverlay" class="spotlight-overlay">
+  <div id="spotlightCard" class="spotlight-card">
+    <div id="spotAvatar" class="spot-avatar">A</div>
+    <div id="spotBadge" class="spot-badge">TEPAT WAKTU</div>
+    <div id="spotName" class="spot-name">NAMA SISWA</div>
+    <div id="spotMsg" class="spot-msg">Selamat pagi, semangat belajar hari ini!</div>
+    <div id="spotTime" class="spot-time">06:15:20 WIB</div>
+  </div>
+</div>
+
+<!-- 4. MODAL PIN KHUSUS PAK DAFFA -->
+<div id="pinModal" class="modal-backdrop">
+  <div id="pinCard" class="pin-card">
+    <div style="font-size:1.8rem; margin-bottom:6px;">🔐</div>
+    <div id="pinModalTitle" class="pin-title">Akses Khusus Pak Daffa</div>
+    <div class="pin-sub">Masukkan 6 angka PIN untuk melanjutkan</div>
+    <div id="pinDots" class="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div id="pinError" class="pin-error"></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pressPin('1')">1</button>
+      <button class="pin-key" onclick="pressPin('2')">2</button>
+      <button class="pin-key" onclick="pressPin('3')">3</button>
+      <button class="pin-key" onclick="pressPin('4')">4</button>
+      <button class="pin-key" onclick="pressPin('5')">5</button>
+      <button class="pin-key" onclick="pressPin('6')">6</button>
+      <button class="pin-key" onclick="pressPin('7')">7</button>
+      <button class="pin-key" onclick="pressPin('8')">8</button>
+      <button class="pin-key" onclick="pressPin('9')">9</button>
+      <button class="pin-key fn" onclick="closePinModal()">Batal</button>
+      <button class="pin-key" onclick="pressPin('0')">0</button>
+      <button class="pin-key fn" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. MODAL GOOGLE FORM (TERBUKA SETELAH PIN BENAR) -->
+<div id="formModal" class="modal-backdrop">
+  <div class="form-modal-box">
+    <div class="modal-header">
+      <h3>📋 Input Keterangan (Sakit / Izin / Alpha)</h3>
+      <div style="display:flex; gap:8px;">
+        <a id="externalFormLink" href="#" target="_blank" rel="noopener" class="btn btn-slate" style="padding:8px 12px; font-size:0.78rem;">↗ Tab Baru</a>
+        <button class="btn btn-green" style="padding:8px 14px; font-size:0.8rem;" onclick="closeFormModalAndSync()">✓ Selesai & Sinkron</button>
+      </div>
+    </div>
+    <iframe id="googleFormFrame" class="form-iframe" src="about:blank"></iframe>
+  </div>
+</div>
+
+<!-- 6. LAYOUT PAPAN UTAMA -->
+<div class="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand-block">
+      <div class="brand-badge">3C</div>
+      <div class="brand-title">
+        <h1>Absensi Pintar Kelas 3C</h1>
+        <div class="brand-sub">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncText">Menunggu mulai...</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="teacherPill" class="teacher-pill">
+      <span>👨‍🏫</span>
+      <span id="teacherStatusText">Pak Daffa: Belum Tap</span>
+    </div>
+
+    <div class="stats-center">
+      <div class="stats-chips">
+        <span class="chip green">✓ Tepat: <b id="cntOntime">0</b></span>
+        <span class="chip red">⏰ Telat: <b id="cntLate">0</b></span>
+        <span class="chip blue">📋 Ket: <b id="cntExcused">0</b></span>
+        <span class="chip amber">⏳ Belum: <b id="cntPending">32</b></span>
+      </div>
+      <div class="progress-track">
+        <div id="progOntime" class="prog-ontime" style="width: 0%"></div>
+        <div id="progLate" class="prog-late" style="width: 0%"></div>
+        <div id="progExcused" class="prog-excused" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="clock-actions">
+      <div class="clock-box">
+        <div id="clockTime" class="clock-time">00:00:00</div>
+        <div id="clockDate" class="clock-date">-</div>
+      </div>
+      <button class="icon-btn" title="Mode Layar Penuh" onclick="toggleFullscreen()">⛶</button>
+      <button class="icon-btn" title="Pengaturan (PIN Guru)" onclick="requestPin('settings')">⚙️</button>
+    </div>
+  </header>
+
+  <!-- JALUR ATAS: BELUM ABSEN -->
+  <section class="lane pending-lane">
+    <div class="lane-label">
+      <div class="lane-title">Belum Absen</div>
+      <div class="lane-count"><span id="pendingBigCount">32</span> <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted)">siswa</span></div>
+      <div class="lane-hint" id="pendingHint">Ayo segera tap kartu!</div>
+    </div>
+    <div id="pendingViewport" class="marquee-viewport">
+      <div id="pendingTrack" class="marquee-track"></div>
+    </div>
+  </section>
+
+  <!-- ZONA TENGAH -->
+  <main class="middle-grid">
+    <!-- KIRI: TELAT & KETERANGAN -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span>⏰ Daftar Terlambat</span>
+          <span class="badge-tag red" id="lateRuleBadge">Lewat 06:35</span>
+        </div>
+        <span class="badge-tag red" id="lateCountBadge">0 Siswa</span>
+      </div>
+
+      <div class="left-split">
+        <div id="lateContainer" class="late-grid"></div>
+
+        <div class="excused-bar">
+          <div class="excused-title">Keterangan Hari Ini (Sakit / Izin / Alpha)</div>
+          <div id="excusedList" class="excused-list">
+            <span style="font-size:0.78rem; color:var(--text-muted);">Belum ada keterangan masuk hari ini.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KANAN: PODIUM, AKTIVITAS & TOMBOL FORM GURU -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🏆 3 Datang Paling Pagi</div>
+        <span class="badge-tag green" id="statusTimeBanner">Tepat Waktu</span>
+      </div>
+
+      <div class="right-content">
+        <div id="podiumGrid" class="podium-grid"></div>
+
+        <div class="bottom-right-split">
+          <div class="recent-box">
+            <div class="recent-title">⚡ Tap Masuk Terbaru</div>
+            <div id="recentList" class="recent-list">
+              <div style="font-size:0.78rem; color:var(--text-muted);">Menunggu data...</div>
+            </div>
+          </div>
+
+          <div id="teacherFormBtn" class="teacher-action-box" onclick="requestPin('form')">
+            <div class="teacher-action-icon">📋</div>
+            <div class="teacher-action-title">Input Sakit / Izin / Alpha</div>
+            <div class="teacher-action-sub" id="teacherActionSub">Tap untuk buka Form Kehadiran</div>
+            <span class="pin-lock-badge">🔒 Khusus Pak Daffa</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JALUR BAWAH: SUDAH HADIR TEPAT WAKTU -->
+  <section class="lane ontime-lane">
+    <div class="lane-label">
+      <div class="lane-title">Sudah Hadir</div>
+      <div class="lane-count"><span id="ontimeBigCount">0</span> <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted)">tepat waktu</span></div>
+      <div class="lane-hint">Datang sebelum <span id="ontimeLimitLabel">06:35</span></div>
+    </div>
+    <div id="ontimeViewport" class="marquee-viewport">
+      <div id="ontimeTrack" class="marquee-track"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 7. MODAL PENGATURAN & SIMULATOR -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>⚙️ Pengaturan Papan Absensi 3C</h3>
+      <button class="icon-btn" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="tab-btn active" onclick="switchTab('tabConfig', this)">Koneksi & Aturan</button>
+      <button class="tab-btn" onclick="switchTab('tabSim', this)">Simulator Uji Coba</button>
+      <button class="tab-btn" onclick="switchTab('tabAudio', this)">Daftar File MP3 (33 Kartu)</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="tabConfig" class="tab-pane active">
+        <div class="form-group">
+          <label>URL Web App Google Apps Script</label>
+          <input type="url" id="inpGasUrl">
+        </div>
+        <div class="form-group">
+          <label>URL Google Form Keterangan (Sakit / Izin / Alpha)</label>
+          <input type="url" id="inpFormUrl">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Batas Jam Telat (WIB)</label>
+            <input type="time" id="inpLateTime">
+          </div>
+          <div class="form-group">
+            <label>Interval Cek Data (Detik)</label>
+            <input type="number" id="inpPollSec" min="3" max="30">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mode Suara Sambutan</label>
+            <select id="inpAudioMode">
+              <option value="mp3_tts">MP3 Lokal (audio/ID.mp3) → Cadangan Suara Browser</option>
+              <option value="mp3_chime">MP3 Lokal (audio/ID.mp3) → Cadangan Ding-Dong Saja</option>
+              <option value="tts_only">Suara Browser (TTS Indonesia) Saja</option>
+              <option value="mute">Senyap (Tanpa Suara)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tema Tampilan</label>
+            <select id="inpTheme">
+              <option value="light">Cerah (Rekomendasi Ruang Kelas)</option>
+              <option value="dark">Gelap (Dark Mode)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="saveSettings()">💾 Simpan & Terapkan</button>
+          <button class="btn btn-slate" onclick="forceSyncNow()">🔄 Sinkronkan Sekarang</button>
+        </div>
+      </div>
+
+      <div id="tabSim" class="tab-pane">
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+          Tes tampilan spotlight, suara, dan efek konfeti tanpa menempelkan kartu fisik (tidak mengubah isi Spreadsheet).
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="simulateTap('ontime')">✅ Tes Tap Tepat Waktu</button>
+          <button class="btn btn-red" onclick="simulateTap('late')">⏰ Tes Tap Terlambat</button>
+          <button class="btn btn-blue" onclick="simulateTap('repeat')">🔁 Tes Tap Dobel</button>
+          <button class="btn btn-amber" onclick="simulateTap('teacher')">👨‍🏫 Tes Tap Pak Daffa</button>
+          <button class="btn btn-slate" onclick="toggleHolidayPreview()">🌤️ Tes Layar Libur</button>
+        </div>
+      </div>
+
+      <div id="tabAudio" class="tab-pane">
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+          Nanti saat siap bikin rekaman, simpan file MP3 di dalam folder <code>audio/</code> di GitHub dengan nama persis seperti di bawah. Selama file belum ada, web otomatis memakai suara browser.
+        </p>
+        <table class="audio-table">
+          <thead>
+            <tr><th>No</th><th>Nama</th><th>Nama File di Folder audio/</th><th>Uji</th></tr>
+          </thead>
+          <tbody id="audioListBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. KONFIGURASI DEFAULT (SUDAH TERISI LINK GAS, FORM, & PIN PAK DAFFA)
+  // =========================================================================
+  const DEFAULT_CONFIG = {
+    gasUrl: 'https://script.google.com/macros/s/AKfycbxZzGrH0uf8Zns_DjrMbD61-9oq5PoBYzflXNNl6lcKDYS3Lmt60rAHpDyOS9MNquAf/exec',
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfDEdkRd13vAmwSTsF-vc1b1NZiGt6GflHIMVlNDQzWU_iGxQ/viewform',
+    adminPin: '200901',
+    lateTime: '06:35',
+    pollSeconds: 4,
+    audioMode: 'mp3_tts',
+    theme: 'light',
+    teacherId: 'C7AB1B90',
+    staticThreshold: 5
+  };
+
+  // =========================================================================
+  // 2. STATE APLIKASI
+  // =========================================================================
+  let config = loadConfig();
+  let appStarted = false;
+  let currentDateIso = getLocalDateIso();
+  let initialSynced = false;
+  let pollTimer = null;
+  let wakeLock = null;
+  let holidayDismissed = false;
+
+  let state = {
+    roster: [],
+    logs: [],
+    keterangan: {},
+    isHoliday: false
+  };
+
+  let seenTapCounts = {};
+  let lastPendingSig = '';
+  let lastOntimeSig = '';
+
+  let spotlightQueue = [];
+  let isSpotlightRunning = false;
+
+  // State PIN Modal
+  let pinBuffer = '';
+  let pendingPinAction = null; // 'form' | 'settings'
+
+  // Audio Engine
+  let audioCtx = null;
+  const voicePlayer = new Audio();
+  voicePlayer.preload = 'auto';
+
+  // =========================================================================
+  // 3. INISIALISASI & JAM REALTIME
+  // =========================================================================
+  applyTheme();
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  function loadConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('absensi3c_cfg_v2') || '{}');
+      return {
+        ...DEFAULT_CONFIG,
+        ...saved,
+        gasUrl: saved.gasUrl || DEFAULT_CONFIG.gasUrl,
+        formUrl: saved.formUrl || DEFAULT_CONFIG.formUrl,
+        adminPin: DEFAULT_CONFIG.adminPin
+      };
+    } catch {
+      return { ...DEFAULT_CONFIG };
+    }
+  }
+
+  async function startBoard() {
+    appStarted = true;
+    document.getElementById('startOverlay').style.display = 'none';
+
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+      }
+      voicePlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      await voicePlayer.play().catch(() => {});
+      playChime('start');
+    } catch (e) {}
+
+    requestWakeLock();
+    startPolling();
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && appStarted) requestWakeLock();
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+    const dateLabel = now.toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    document.getElementById('clockTime').textContent = timeStr;
+    document.getElementById('clockDate').textContent = dateLabel;
+    document.getElementById('holidayClock').textContent = timeStr;
+    document.getElementById('holidayDate').textContent = dateLabel;
+
+    // Reset otomatis saat pergantian hari
+    const todayIso = getLocalDateIso(now);
+    if (todayIso !== currentDateIso) {
+      currentDateIso = todayIso;
+      seenTapCounts = {};
+      initialSynced = false;
+      holidayDismissed = false;
+      state.logs = [];
+      state.keterangan = {};
+      lastPendingSig = '';
+      lastOntimeSig = '';
+      renderAll();
+      if (appStarted) fetchAttendance();
+    }
+
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const lateSec = timeToSeconds(config.lateTime + ':00');
+    const isPastLate = nowSec > lateSec;
+
+    const banner = document.getElementById('statusTimeBanner');
+    if (isPastLate) {
+      banner.textContent = `Lewat ${config.lateTime} (Telat Aktif)`;
+      banner.className = 'badge-tag red';
+    } else {
+      const remMin = Math.ceil((lateSec - nowSec) / 60);
+      banner.textContent = remMin <= 60 ? `${remMin} mnt menuju ${config.lateTime}` : `Batas Tepat: ${config.lateTime}`;
+      banner.className = 'badge-tag green';
+    }
+
+    // Highlight tombol Form Guru jika sudah lewat 06:35 & masih ada anak belum absen
+    const pendingCount = parseInt(document.getElementById('cntPending').textContent, 10) || 0;
+    const formBtn = document.getElementById('teacherFormBtn');
+    const subEl = document.getElementById('teacherActionSub');
+    if (isPastLate && pendingCount > 0) {
+      formBtn.classList.add('highlight');
+      subEl.textContent = `${pendingCount} siswa belum tap • Tap untuk input`;
+    } else {
+      formBtn.classList.remove('highlight');
+      subEl.textContent = 'Tap untuk buka Form Kehadiran';
+    }
+  }
+
+  // =========================================================================
+  // 4. POLLING GOOGLE APPS SCRIPT
+  // =========================================================================
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    setSyncIndicator('online', 'Memuat data Absensi_Cila...');
+    fetchAttendance();
+    pollTimer = setInterval(fetchAttendance, Math.max(3, config.pollSeconds) * 1000);
+  }
+
+  async function fetchAttendance() {
+    if (!config.gasUrl) return;
+    try {
+      const res = await fetch(config.gasUrl, { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Respons error');
+
+      if (Array.isArray(data.roster) && data.roster.length > 0) {
+        state.roster = data.roster;
+      }
+
+      const incomingLogs = Array.isArray(data.logs) ? data.logs : [];
+      state.keterangan = data.keterangan || {};
+      state.isHoliday = Boolean(data.isHoliday);
+
+      detectNewTaps(incomingLogs);
+      state.logs = incomingLogs;
+      initialSynced = true;
+
+      setSyncIndicator('online', `Sinkron ${data.serverTime || ''}`);
+      renderAll();
+      checkHolidayOverlay();
+    } catch (err) {
+      setSyncIndicator('offline', 'Gagal sinkron, mencoba ulang...');
+    }
+  }
+
+  function detectNewTaps(incomingLogs) {
+    if (!initialSynced) {
+      incomingLogs.forEach(log => { seenTapCounts[log.id] = log.tapCount || 1; });
+      return;
+    }
+
+    const rosterMap = Object.fromEntries(state.roster.map(r => [r.id, r.nama]));
+    const lateSec = timeToSeconds(config.lateTime + ':00');
+
+    incomingLogs.forEach(log => {
+      const prevCount = seenTapCounts[log.id] || 0;
+      const curCount = log.tapCount || 1;
+
+      if (curCount > prevCount) {
+        seenTapCounts[log.id] = curCount;
+        const nama = log.nama || rosterMap[log.id] || 'SISWA';
+        const isTeacher = log.id === config.teacherId;
+
+        if (isTeacher) {
+          enqueueSpotlight({
+            type: prevCount > 0 ? 'repeat' : 'teacher',
+            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap
+          });
+        } else if (prevCount > 0) {
+          enqueueSpotlight({
+            type: 'repeat',
+            id: log.id, nama, time: log.lastTap, firstTap: log.firstTap
+          });
+        } else {
+          const isLate = timeToSeconds(log.firstTap) > lateSec;
+          enqueueSpotlight({
+            type: isLate ? 'late' : 'ontime',
+            id: log.id, nama, time: log.firstTap,
+            lateMinutes: isLate ? Math.ceil((timeToSeconds(log.firstTap) - lateSec) / 60) : 0
+          });
+        }
+      }
+    });
+  }
+
+  function setSyncIndicator(mode, text) {
+    const dot = document.getElementById('syncDot');
+    const lbl = document.getElementById('syncText');
+    dot.className = 'sync-dot' + (mode === 'offline' ? ' offline' : '');
+    lbl.textContent = text;
+  }
+
+  // =========================================================================
+  // 5. RENDER SEMUA ZONA LAYAR
+  // =========================================================================
+  function renderAll() {
+    const lateSec = timeToSeconds(config.lateTime + ':00');
+    document.getElementById('lateRuleBadge').textContent = `Lewat ${config.lateTime}`;
+    document.getElementById('ontimeLimitLabel').textContent = config.lateTime;
+
+    const students = state.roster.filter(r => r.id !== config.teacherId);
+    const logsById = Object.fromEntries(state.logs.map(l => [l.id, l]));
+
+    // Status Pak Daffa
+    const teacherLog = logsById[config.teacherId];
+    const tPill = document.getElementById('teacherPill');
+    const tText = document.getElementById('teacherStatusText');
+    if (teacherLog) {
+      tPill.classList.add('present');
+      tText.textContent = `Pak Daffa di Kelas • ${teacherLog.firstTap.slice(0,5)}`;
+    } else {
+      tPill.classList.remove('present');
+      tText.textContent = 'Pak Daffa: Belum Tap';
+    }
+
+    const ontimeList = [];
+    const lateList = [];
+    const excusedList = [];
+    const pendingList = [];
+
+    students.forEach(s => {
+      const log = logsById[s.id];
+      const ket = state.keterangan[s.nama.toUpperCase()];
+
+      if (log) {
+        const sec = timeToSeconds(log.firstTap);
+        if (sec > lateSec) {
+          lateList.push({ ...s, time: log.firstTap, lateMin: Math.ceil((sec - lateSec) / 60) });
+        } else {
+          ontimeList.push({ ...s, time: log.firstTap });
+        }
+      } else if (ket) {
+        excusedList.push({ ...s, status: ket.status });
+      } else {
+        pendingList.push(s);
+      }
+    });
+
+    ontimeList.sort((a, b) => a.time.localeCompare(b.time));
+    lateList.sort((a, b) => b.time.localeCompare(a.time));
+
+    const total = Math.max(1, students.length);
+    document.getElementById('cntOntime').textContent = ontimeList.length;
+    document.getElementById('cntLate').textContent = lateList.length;
+    document.getElementById('cntExcused').textContent = excusedList.length;
+    document.getElementById('cntPending').textContent = pendingList.length;
+
+    document.getElementById('pendingBigCount').textContent = pendingList.length;
+    document.getElementById('ontimeBigCount').textContent = ontimeList.length;
+    document.getElementById('lateCountBadge').textContent = `${lateList.length} Siswa`;
+
+    document.getElementById('progOntime').style.width = `${(ontimeList.length / total) * 100}%`;
+    document.getElementById('progLate').style.width = `${(lateList.length / total) * 100}%`;
+    document.getElementById('progExcused').style.width = `${(excusedList.length / total) * 100}%`;
+
+    const pHint = document.getElementById('pendingHint');
+    if (pendingList.length === 0 && students.length > 0) pHint.textContent = 'Lengkap semua!';
+    else if (pendingList.length <= config.staticThreshold) pHint.textContent = 'Tinggal sedikit lagi!';
+    else pHint.textContent = 'Ayo segera tap kartu!';
+
+    const pendingSig = pendingList.map(s => s.id).join(',');
+    if (pendingSig !== lastPendingSig) {
+      lastPendingSig = pendingSig;
+      renderMarquee('pendingViewport', 'pendingTrack', pendingList, 'pending');
+    }
+
+    const ontimeSig = ontimeList.map(s => `${s.id}:${s.time}`).join(',');
+    if (ontimeSig !== lastOntimeSig) {
+      lastOntimeSig = ontimeSig;
+      renderMarquee('ontimeViewport', 'ontimeTrack', ontimeList, 'ontime');
+    }
+
+    renderLateList(lateList);
+    renderExcusedList(excusedList);
+    renderPodium(ontimeList.slice(0, 3));
+    renderRecentTaps(state.logs);
+    tickClock();
+  }
+
+  function renderMarquee(viewportId, trackId, list, type) {
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
+    track.innerHTML = '';
+    track.classList.remove('scrolling');
+    viewport.classList.remove('static-mode');
+
+    if (list.length === 0) {
+      viewport.classList.add('static-mode');
+      track.innerHTML = type === 'pending'
+        ? `<div class="lane-empty-msg">🎉 Semua siswa Kelas 3C sudah terdata hari ini!</div>`
+        : `<div class="lane-empty-msg" style="color:var(--text-muted); font-weight:700;">Belum ada siswa yang tap kartu tepat waktu...</div>`;
+      return;
+    }
+
+    const isFew = list.length <= config.staticThreshold;
+    const makeHtml = () => list.map(s => {
+      const shortName = formatShortName(s.nama);
+      if (type === 'pending') {
+        return `<div class="student-pill pending ${isFew ? 'highlight-few' : ''}"><span>🔔</span><span>${shortName}</span></div>`;
+      }
+      return `<div class="student-pill ontime"><span>✅</span><span>${shortName}</span><span class="pill-time">${s.time.slice(0,5)}</span></div>`;
+    }).join('');
+
+    if (isFew) {
+      viewport.classList.add('static-mode');
+      track.innerHTML = makeHtml();
+    } else {
+      const single = makeHtml();
+      // Pastikan tiap separuh cukup panjang untuk layar tablet lebar
+      const repeatUnit = list.length < 10 ? single + single : single;
+      track.innerHTML = repeatUnit + repeatUnit;
+      const itemCount = list.length < 10 ? list.length * 2 : list.length;
+      const duration = Math.max(20, itemCount * 2.5);
+      track.style.setProperty('--duration', `${duration}s`);
+      track.classList.add('scrolling');
+    }
+  }
+
+  function renderLateList(lateList) {
+    const container = document.getElementById('lateContainer');
+    if (lateList.length === 0) {
+      container.innerHTML = `
+        <div class="empty-box" style="grid-column: 1 / -1;">
+          <div class="big-emoji">🌟</div>
+          <strong>Belum Ada yang Terlambat</strong>
+          <span>Semoga seluruh siswa datang sebelum jam ${config.lateTime} WIB</span>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = lateList.map(s => `
+      <div class="late-card">
+        <div class="late-name">${s.nama}</div>
+        <div class="late-meta">
+          <div class="late-clock">${s.time.slice(0,5)}</div>
+          <div class="late-diff">${formatLateDuration(s.lateMin)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderExcusedList(excusedList) {
+    const el = document.getElementById('excusedList');
+    if (excusedList.length === 0) {
+      el.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Belum ada keterangan masuk hari ini.</span>`;
+      return;
+    }
+    el.innerHTML = excusedList.map(s => `
+      <div class="excused-chip ${s.status}">
+        <span>${formatShortName(s.nama)}</span>
+        <span style="opacity:0.85; font-size:0.68rem;">• ${s.status}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderPodium(top3) {
+    const grid = document.getElementById('podiumGrid');
+    const medals = ['🥇', '🥈', '🥉'];
+    grid.innerHTML = [0, 1, 2].map(idx => {
+      const s = top3[idx];
+      if (!s) {
+        return `
+          <div class="podium-card rank-${idx + 1}" style="opacity:0.55;">
+            <div class="podium-medal">${medals[idx]}</div>
+            <div class="podium-name">Menunggu...</div>
+            <div class="podium-time">--:--</div>
+          </div>`;
+      }
+      return `
+        <div class="podium-card rank-${idx + 1}">
+          <div class="podium-medal">${medals[idx]}</div>
+          <div class="podium-name">${formatShortName(s.nama)}</div>
+          <div class="podium-time">${s.time.slice(0,5)}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderRecentTaps(logs) {
+    const el = document.getElementById('recentList');
+    if (!logs || logs.length === 0) {
+      el.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted);">Menunggu kartu pertama di-tap...</div>`;
+      return;
+    }
+
+    const sorted = [...logs].sort((a, b) => (b.lastTap || b.firstTap).localeCompare(a.lastTap || a.firstTap)).slice(0, 5);
+    const lateSec = timeToSeconds(config.lateTime + ':00');
+
+    el.innerHTML = sorted.map(l => {
+      const isTeacher = l.id === config.teacherId;
+      const isLate = !isTeacher && timeToSeconds(l.firstTap) > lateSec;
+      const icon = isTeacher ? '👨‍🏫' : isLate ? '⏰' : '✅';
+      return `
+        <div class="recent-item">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${icon} ${formatShortName(l.nama)}</span>
+          <span style="font-variant-numeric:tabular-nums; color:var(--text-muted); margin-left:6px;">${(l.lastTap || l.firstTap).slice(0,5)}</span>
+        </div>`;
+    }).join('');
+  }
+
+  // =========================================================================
+  // 6. PIN LOCK & MODAL GOOGLE FORM (KHUSUS PAK DAFFA)
+  // =========================================================================
+  function requestPin(action) {
+    pendingPinAction = action;
+    pinBuffer = '';
+    document.getElementById('pinError').textContent = '';
+    document.getElementById('pinModalTitle').textContent =
+      action === 'form' ? 'Buka Form Sakit / Izin / Alpha' : 'Buka Pengaturan Papan';
+    updatePinDots();
+    document.getElementById('pinModal').classList.add('show');
+  }
+
+  function closePinModal() {
+    document.getElementById('pinModal').classList.remove('show');
+    pinBuffer = '';
+    pendingPinAction = null;
+  }
+
+  function pressPin(digit) {
+    if (pinBuffer.length >= 6) return;
+    pinBuffer += digit;
+    document.getElementById('pinError').textContent = '';
+    updatePinDots();
+
+    if (pinBuffer.length === 6) {
+      if (pinBuffer === config.adminPin) {
+        const action = pendingPinAction;
+        closePinModal();
+        if (action === 'form') openFormModal();
+        else if (action === 'settings') openSettings();
+      } else {
+        const card = document.getElementById('pinCard');
+        document.getElementById('pinError').textContent = 'PIN salah, coba lagi!';
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        pinBuffer = '';
+        setTimeout(updatePinDots, 250);
+      }
+    }
+  }
+
+  function backspacePin() {
+    pinBuffer = pinBuffer.slice(0, -1);
+    updatePinDots();
+  }
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((d, idx) => d.classList.toggle('filled', idx < pinBuffer.length));
+  }
+
+  function openFormModal() {
+    const url = config.formUrl;
+    const embedUrl = url.includes('?') ? `${url}&embedded=true` : `${url}?embedded=true`;
+    document.getElementById('googleFormFrame').src = embedUrl;
+    document.getElementById('externalFormLink').href = url;
+    document.getElementById('formModal').classList.add('show');
+  }
+
+  function closeFormModalAndSync() {
+    document.getElementById('formModal').classList.remove('show');
+    document.getElementById('googleFormFrame').src = 'about:blank';
+    fetchAttendance();
+  }
+
+  // =========================================================================
+  // 7. ANTREAN SPOTLIGHT & MESIN AUDIO
+  // =========================================================================
+  function enqueueSpotlight(event) {
+    spotlightQueue.push(event);
+    if (!isSpotlightRunning) processSpotlightQueue();
+  }
+
+  async function processSpotlightQueue() {
+    if (spotlightQueue.length === 0) {
+      isSpotlightRunning = false;
+      return;
+    }
+    isSpotlightRunning = true;
+    const ev = spotlightQueue.shift();
+
+    const overlay = document.getElementById('spotlightOverlay');
+    const card = document.getElementById('spotlightCard');
+    const avatar = document.getElementById('spotAvatar');
+    const badge = document.getElementById('spotBadge');
+    const nameEl = document.getElementById('spotName');
+    const msgEl = document.getElementById('spotMsg');
+    const timeEl = document.getElementById('spotTime');
+
+    card.className = 'spotlight-card ' + (ev.type === 'ontime' ? '' : ev.type);
+    avatar.textContent = ev.type === 'teacher' ? '👨‍🏫' : getInitials(ev.nama);
+    nameEl.textContent = ev.nama;
+    timeEl.textContent = `${ev.time} WIB`;
+
+    let ttsText = '';
+    if (ev.type === 'teacher') {
+      badge.textContent = 'WALI KELAS HADIR';
+      msgEl.textContent = 'Selamat datang Pak Daffa! Kelas 3C siap belajar hari ini.';
+      ttsText = 'Selamat datang Pak Daffa, semangat mengajar hari ini!';
+      fireConfetti();
+    } else if (ev.type === 'ontime') {
+      badge.textContent = '✨ HADIR TEPAT WAKTU';
+      msgEl.textContent = 'Hebat! Terima kasih sudah datang pagi.';
+      ttsText = `Halo ${toTitleCase(ev.nama)}, terima kasih sudah hadir tepat waktu!`;
+      fireConfetti();
+    } else if (ev.type === 'late') {
+      badge.textContent = `⏰ TERLAMBAT ${formatLateDuration(ev.lateMinutes)}`;
+      msgEl.textContent = `Besok usahakan datang sebelum jam ${config.lateTime} ya!`;
+      ttsText = `${toTitleCase(ev.nama)}, kamu hadir terlambat. Besok lebih pagi ya!`;
+    } else {
+      badge.textContent = '🔁 SUDAH ABSEN TADI';
+      msgEl.textContent = `Kartumu sudah tercatat sejak jam ${(ev.firstTap || ev.time).slice(0,5)} WIB.`;
+      ttsText = `${toTitleCase(ev.nama)}, kamu sudah absen tadi.`;
+    }
+
+    overlay.classList.add('show');
+    await playWelcomeAudio(ev, ttsText);
+    await sleep(ev.type === 'repeat' ? 2800 : 4200);
+    overlay.classList.remove('show');
+    await sleep(300);
+
+    processSpotlightQueue();
+  }
+
+  async function playWelcomeAudio(ev, fallbackText) {
+    if (config.audioMode === 'mute') return;
+    playChime(ev.type);
+    await sleep(320);
+
+    if (config.audioMode === 'tts_only') {
+      speakIndonesian(fallbackText);
+      return;
+    }
+
+    if (ev.type === 'repeat') {
+      if (config.audioMode === 'mp3_tts') speakIndonesian(fallbackText);
+      return;
+    }
+
+    const played = await tryPlayMp3(`./audio/${ev.id}.mp3`);
+    if (!played && config.audioMode === 'mp3_tts') {
+      speakIndonesian(fallbackText);
+    }
+  }
+
+  function tryPlayMp3(src) {
+    return new Promise(resolve => {
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        voicePlayer.onended = null;
+        voicePlayer.onerror = null;
+        resolve(ok);
+      };
+
+      voicePlayer.pause();
+      voicePlayer.src = src;
+      voicePlayer.currentTime = 0;
+      voicePlayer.onended = () => done(true);
+      voicePlayer.onerror = () => done(false);
+
+      const p = voicePlayer.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setTimeout(() => done(true), 6000)).catch(() => done(false));
+      } else {
+        setTimeout(() => done(false), 1500);
+      }
+    });
+  }
+
+  function speakIndonesian(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'id-ID';
+      u.rate = 1.02;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function playChime(type) {
+    if (!audioCtx || config.audioMode === 'mute') return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const patterns = {
+        ontime:  [[523.25, 0, 0.14], [659.25, 0.12, 0.16], [783.99, 0.24, 0.28]],
+        teacher: [[523.25, 0, 0.12], [659.25, 0.1, 0.12], [783.99, 0.2, 0.14], [1046.5, 0.32, 0.35]],
+        late:    [[440, 0, 0.18], [349.23, 0.2, 0.28]],
+        repeat:  [[587.33, 0, 0.1], [587.33, 0.14, 0.12]],
+        start:   [[440, 0, 0.12], [554.37, 0.12, 0.2]]
+      };
+      (patterns[type] || patterns.ontime).forEach(([freq, delay, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type === 'late' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + delay);
+        gain.gain.setValueAtTime(0.001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 8. HARI LIBUR & PENGATURAN
+  // =========================================================================
+  function checkHolidayOverlay() {
+    const day = new Date().getDay();
+    const isWeekend = (day === 0 || day === 6);
+    document.getElementById('holidayOverlay').classList.toggle('show', (state.isHoliday || isWeekend) && !holidayDismissed);
+  }
+
+  function dismissHoliday() {
+    holidayDismissed = true;
+    document.getElementById('holidayOverlay').classList.remove('show');
+  }
+
+  function toggleHolidayPreview() {
+    closeSettings();
+    document.getElementById('holidayOverlay').classList.toggle('show');
+  }
+
+  function openSettings() {
+    document.getElementById('inpGasUrl').value = config.gasUrl;
+    document.getElementById('inpFormUrl').value = config.formUrl;
+    document.getElementById('inpLateTime').value = config.lateTime;
+    document.getElementById('inpPollSec').value = config.pollSeconds;
+    document.getElementById('inpAudioMode').value = config.audioMode;
+    document.getElementById('inpTheme').value = config.theme;
+    populateAudioTable();
+    document.getElementById('settingsModal').classList.add('show');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('show');
+  }
+
+  function switchTab(paneId, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(paneId).classList.add('active');
+  }
+
+  function saveSettings() {
+    config.gasUrl = document.getElementById('inpGasUrl').value.trim() || DEFAULT_CONFIG.gasUrl;
+    config.formUrl = document.getElementById('inpFormUrl').value.trim() || DEFAULT_CONFIG.formUrl;
+    config.lateTime = document.getElementById('inpLateTime').value || '06:35';
+    config.pollSeconds = Math.max(3, parseInt(document.getElementById('inpPollSec').value, 10) || 4);
+    config.audioMode = document.getElementById('inpAudioMode').value;
+    config.theme = document.getElementById('inpTheme').value;
+
+    localStorage.setItem('absensi3c_cfg_v2', JSON.stringify(config));
+    applyTheme();
+    lastPendingSig = '';
+    lastOntimeSig = '';
+    closeSettings();
+    renderAll();
+    if (appStarted) startPolling();
+  }
+
+  function forceSyncNow() {
+    closeSettings();
+    fetchAttendance();
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark', config.theme === 'dark');
+  }
+
+  function populateAudioTable() {
+    const tbody = document.getElementById('audioListBody');
+    tbody.innerHTML = state.roster.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><b>${r.nama}</b>${r.id === config.teacherId ? ' 👨‍🏫' : ''}</td>
+        <td><code>audio/${r.id}.mp3</code></td>
+        <td><button class="btn btn-slate" style="padding:4px 10px; font-size:0.74rem;" onclick="testSingleAudio('${r.id}', '${r.nama.replace(/'/g, '')}')">▶ Tes</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function testSingleAudio(id, nama) {
+    const ok = await tryPlayMp3(`./audio/${id}.mp3`);
+    if (!ok) {
+      speakIndonesian(`Halo ${toTitleCase(nama)}, selamat pagi!`);
+    }
+  }
+
+  function simulateTap(kind) {
+    closeSettings();
+    const pick = state.roster.find(r => kind === 'teacher' ? r.id === config.teacherId : r.id !== config.teacherId)
+      || { id: '89E2BEA6', nama: 'ABIZAR MAJID' };
+
+    if (kind === 'teacher') {
+      enqueueSpotlight({ type: 'teacher', id: pick.id, nama: pick.nama, time: '06:10:00' });
+    } else if (kind === 'ontime') {
+      enqueueSpotlight({ type: 'ontime', id: pick.id, nama: pick.nama, time: '06:15:20' });
+    } else if (kind === 'late') {
+      enqueueSpotlight({ type: 'late', id: pick.id, nama: pick.nama, time: '06:48:10', lateMinutes: 13 });
+    } else {
+      enqueueSpotlight({ type: 'repeat', id: pick.id, nama: pick.nama, time: '06:50:00', firstTap: '06:15:20' });
+    }
+  }
+
+  // =========================================================================
+  // 9. KONFETI & UTILITAS
+  // =========================================================================
+  function fireConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+    const pieces = Array.from({ length: 65 }, () => ({
+      x: canvas.width / 2 + (Math.random() - 0.5) * 260,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -6 - Math.random() * 10,
+      size: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.25
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      if (++frame < 95) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function getLocalDateIso(d = new Date()) {
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+  function timeToSeconds(t) {
+    const [h = 0, m = 0, s = 0] = String(t || '00:00:00').split(':').map(Number);
+    return h * 3600 + m * 60 + s;
+  }
+  function formatLateDuration(mins) {
+    if (mins < 60) return `+${mins} mnt`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `+${h}j ${m}m` : `+${h} jam`;
+  }
+  function formatShortName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/);
+    if (parts.length <= 2) return toTitleCase(fullName);
+    return toTitleCase(`${parts[0]} ${parts[1]} ${parts[2][0]}.`);
+  }
+  function toTitleCase(str) {
+    return String(str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
+  function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/);
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '?';
+  }
+</script>
+</body>
+</html>
