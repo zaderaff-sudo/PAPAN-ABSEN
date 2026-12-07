@@ -2295,8 +2295,11 @@
       overlay.classList.add('show');
       if (isTeacherEv) fireConfetti();
 
-      playWelcomeAudioModular(ev);
-      await sleep(isTeacherEv ? 3600 : 2600);
+      await Promise.all([
+        playWelcomeAudioModular(ev),
+        sleep(isTeacherEv ? 3600 : 2600)
+      ]);
+      await sleep(600);
 
       stopAllAudio();
       overlay.classList.remove('show');
