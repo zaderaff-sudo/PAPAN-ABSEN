@@ -2549,7 +2549,7 @@
       const p = voicePlayer.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          fallbackTimer = setTimeout(() => done(true), 6500);
+          fallbackTimer = setTimeout(() => done(true), 15000);
         }).catch(() => done(false));
       } else {
         fallbackTimer = setTimeout(() => done(false), 1500);
